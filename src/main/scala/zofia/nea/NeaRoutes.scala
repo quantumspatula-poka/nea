@@ -5,7 +5,7 @@ import cats.syntax.all.*
 import org.http4s.*
 import org.http4s.dsl.Http4sDsl
 import org.http4s.scalatags.*
-import zofia.nea.model.Login
+import zofia.nea.login.{DBCheck, Login, LoginPage}
 
 object NeaRoutes:
 
@@ -29,10 +29,12 @@ object NeaRoutes:
             email <- form.getFirst("email").flatMap(emptyToNone)
             password <- form.getFirst("password").flatMap(emptyToNone)
           } yield Login(email, password)
-          maybeLogin.fold(ifEmpty = MainPage.withMainDiv(LoginPage.content(Some("no email or pass")))) {
-            case Login("a", "b") => MainPage.withMainDiv(HomePage.content)
-            case _ => MainPage.withMainDiv(LoginPage.content(Some("wrong email and pass")))
-          }.pure[IO].flatMap(Ok(_))
+          maybeLogin.fold(ifEmpty = IO.pure(MainPage.withMainDiv(LoginPage.content(Some("no email or pass"))))) {
+            DBCheck.check(_).map {
+              case true => MainPage.withMainDiv(HomePage.content)
+              case false => MainPage.withMainDiv(LoginPage.content(Some("wrong email and pass")))
+            }
+          }.flatMap(Ok(_))
         }
       case GET -> Root / "questionnaire" =>
         MainPage.withMainDiv(QuestionnairePage.content).pure[IO].flatMap(Ok(_))

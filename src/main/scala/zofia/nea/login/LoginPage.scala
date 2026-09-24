@@ -1,4 +1,4 @@
-package zofia.nea
+package zofia.nea.login
 
 import scalatags.Text.all.*
 
