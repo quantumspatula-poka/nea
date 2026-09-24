@@ -4,5 +4,10 @@ import scalatags.Text.all.*
 
 object SettingsPage {
 
-  val content = p("page for changing settings")
+  val content = body(
+    div(
+      id := "body",
+      p("page for changing settings")
+    )
+  )
 }

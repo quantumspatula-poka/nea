@@ -16,12 +16,7 @@ object MainPage {
           
         )
       ),
-      body(
-        div(
-          id := "body",
-          fragment
-        )
-      )
+      fragment
     )
   }
 }

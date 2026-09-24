@@ -1,6 +1,6 @@
 package zofia.nea
 
-import cats.effect.{IO, IOApp}
+import cats.effect.IOApp
 
 object Main extends IOApp.Simple:
-  val run = NeaServer.run[IO]
+  val run = NeaServer.run

@@ -4,5 +4,10 @@ import scalatags.Text.all.*
 
 object ChatPage {
 
-  val content = p("place for chatting with other users (will be super hard to do cuz websockets? idk about this one)")
+  val content = body(
+    div(
+      id := "body",
+      p("place for chatting with other users (will be super hard to do cuz websockets? idk about this one)")
+    )
+  )
 }

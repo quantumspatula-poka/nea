@@ -1,73 +1,53 @@
 package zofia.nea
 
-import cats.effect.Sync
+import cats.effect.IO
 import cats.syntax.all.*
-import org.http4s.HttpRoutes
+import org.http4s.*
 import org.http4s.dsl.Http4sDsl
 import org.http4s.scalatags.*
+import zofia.nea.model.Login
 
 object NeaRoutes:
 
-  def index[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(IndexPage.content).pure[F].flatMap(Ok(_))
+  private def emptyToNone: String => Option[String] =
+    _.trim match {
+      case "" => None
+      case v => Some(v)
     }
 
-  def login[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
+  def apply(): HttpRoutes[IO] =
+    val dsl = new Http4sDsl[IO] {}
     import dsl.*
-    HttpRoutes.of[F] {
+    HttpRoutes.of[IO] {
       case GET -> Root =>
-        MainPage.withMainDiv(LoginPage.content).pure[F].flatMap(Ok(_))
-    }
-
-  def home[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(HomePage.content).pure[F].flatMap(Ok(_))
-    }
-
-  def questionnaire[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(QuestionnairePage.content).pure[F].flatMap(Ok(_))
-    }
-
-  def profile[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(ProfilePage.content).pure[F].flatMap(Ok(_))
-    }
-
-  def browse[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(BrowsePage.content).pure[F].flatMap(Ok(_))
-    }
-
-  def chat[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(ChatPage.content).pure[F].flatMap(Ok(_))
-    }
-
-  def settings[F[_] : Sync]: HttpRoutes[F] =
-    val dsl = new Http4sDsl[F] {}
-    import dsl.*
-    HttpRoutes.of[F] {
-      case GET -> Root =>
-        MainPage.withMainDiv(SettingsPage.content).pure[F].flatMap(Ok(_))
+        MainPage.withMainDiv(IndexPage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "login" =>
+        MainPage.withMainDiv(LoginPage.content()).pure[IO].flatMap(Ok(_))
+      case req@POST -> Root / "login" =>
+        req.as[UrlForm].flatMap { form =>
+          val maybeLogin = for {
+            email <- form.getFirst("email").flatMap(emptyToNone)
+            password <- form.getFirst("password").flatMap(emptyToNone)
+          } yield Login(email, password)
+          maybeLogin.fold(ifEmpty = MainPage.withMainDiv(LoginPage.content(Some("no email or pass")))) {
+            case Login("a", "b") => MainPage.withMainDiv(HomePage.content)
+            case _ => MainPage.withMainDiv(LoginPage.content(Some("wrong email and pass")))
+          }.pure[IO].flatMap(Ok(_))
+        }
+      case GET -> Root / "questionnaire" =>
+        MainPage.withMainDiv(QuestionnairePage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "home" =>
+        MainPage.withMainDiv(HomePage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "profile" =>
+        MainPage.withMainDiv(ProfilePage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "browse" =>
+        MainPage.withMainDiv(BrowsePage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "chat" =>
+        MainPage.withMainDiv(ChatPage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "settings" =>
+        MainPage.withMainDiv(SettingsPage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "statistics" =>
+        MainPage.withMainDiv(StatisticsPage.content).pure[IO].flatMap(Ok(_))
+      case GET -> Root / "register" =>
+        MainPage.withMainDiv(RegisterPage.content).pure[IO].flatMap(Ok(_))
     }
