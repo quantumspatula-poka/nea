@@ -8,6 +8,7 @@ object ProfilePage {
     div(
       id := "body",
       p("page for viewing individial profiles (own or others)"),
+      p("ill make the stuff be replaced with the user in questions data its just that uh i dont have a database yet so theres nothing to extract ehe"),
       br(),
       p("Menu sidebar thing (yes i know its not a sidebar. it will be eventually"),
       a(href := "/home", button("Home")),

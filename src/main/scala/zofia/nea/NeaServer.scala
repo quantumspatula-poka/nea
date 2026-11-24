@@ -3,30 +3,37 @@ package zofia.nea
 import cats.effect.*
 import com.comcast.ip4s.*
 import fs2.io.net.Network
-import org.http4s.ember.client.EmberClientBuilder
 import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.implicits.*
 import org.http4s.server.Router
 import org.http4s.server.middleware.Logger
 import org.http4s.server.staticcontent.*
+import skunk.*
+import skunk.codec.all.*
+import skunk.implicits.*
 
 object NeaServer:
 
   def run: IO[Nothing] = {
     for {
-      client <- EmberClientBuilder.default[IO].build
+      sessionPool <- SessionPool.make
+      _ <- Resource.eval(DbMigrations.run(sessionPool))
+      
+      _ <- Resource.eval(sessionPool.use{s =>
+        for {
+          d <- s.unique(sql"select current_date".query(date))
+          _ <- IO.println(s"The current date is $d.")
+        } yield ()
+      })
 
-      // Combine Service Routes into an HttpApp.
-      // Can also be done via a Router if you
-      // want to extract segments not checked
-      // in the underlying routes.
+      //this is the server part thingy which i guess just connects the stuff
+      //its just a simple server setup thing i dont know what else to say about it
       httpApp = (
         Router(
           "" -> NeaRoutes(),
           "assets" -> resourceServiceBuilder[IO]("./assets").toRoutes)
         ).orNotFound
 
-      // With Middlewares in place
       finalHttpApp = Logger.httpApp(true, true)(httpApp)
 
       _ <-

@@ -8,6 +8,7 @@ object QuestionnairePage {
     div(
       id := "body",
       p("here is where you will be sent to do the questionnaire"),
+      p("i only set up one question for now but its pretty much a template and ill duplicate it when i want more"),
       br(),
       h3("Official [dating service] questionnaire"),
       p("There are [however many] questions, please answer all 3 sections for each question"),

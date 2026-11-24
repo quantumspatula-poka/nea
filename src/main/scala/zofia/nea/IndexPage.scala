@@ -13,8 +13,6 @@ object IndexPage {
       a(href := "/login", button("Login or register!")),
       br(),
       p("Temporary links to all the pages:"),
-      a(href := "/login", button("Login page")),
-      br(),
       a(href := "/questionnaire", button("Questionnaire page")),
       br(),
       a(href := "/home", button("Home page")),
